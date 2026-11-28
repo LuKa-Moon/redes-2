@@ -1,7 +1,7 @@
 CFLAGS = -g -Wall
 CC = gcc 
 
-all: cliente servidor lb maestro
+all: cliente servidor lb maestro monitor
 
 cliente: headers/defs.h objs/cliente.o objs/continua.o  objs/cliente_main.o
 	$(CC) -o cliente objs/cliente.o objs/continua.o  objs/cliente_main.o
@@ -14,6 +14,9 @@ lb: headers/defs.h objs/cliente.o objs/servidor.o objs/continua.o objs/lb.o objs
 
 maestro: objs/maestro_main.o objs/continua.o objs/tabela_servs.o 
 	$(CC) -o maestro objs/maestro_main.o objs/continua.o objs/tabela_servs.o
+
+monitor: objs/monitor_main.o objs/continua.o objs/tabela_servs.o
+	$(CC) -o monitor objs/monitor_main.o objs/continua.o objs/tabela_servs.o
 
 teste_tab: headers/defs.h objs/teste_tab.o objs/tabela_servs.o
 	$(CC) -o teste_tab objs/teste_tab.o objs/tabela_servs.o
@@ -31,6 +34,9 @@ objs/lb_main.o: mains/lb_main.c
 
 objs/maestro_main.o: mains/maestro_main.c
 	$(CC) -c $(CFLAGS) -o objs/maestro_main.o mains/maestro_main.c
+
+objs/monitor_main.o: mains/monitor_main.c
+	$(CC) -c $(CFLAGS) -o objs/monitor_main.o mains/monitor_main.c
 
 objs/teste_tab.o: mains/teste_tab.c
 	$(CC) -c $(CFLAGS) -o objs/teste_tab.o mains/teste_tab.c

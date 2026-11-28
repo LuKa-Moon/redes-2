@@ -1,10 +1,11 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include "../headers/defs.h"
 #include "../headers/tabela_servs.h"
 
 #define TAB_NUM_SERVS              48
-#define TAB_TOTAL_CONEX            47
+#define TAB_TOTAL_CONEX            45
 #define TAB_ULTIM_SERV             48
 #define TAB_ID                      2
 #define TAB_CONEX                   8
@@ -13,9 +14,6 @@
 #define TAB_STATUS                 45
 #define TAB_TAM_LINHA              54
 #define TAB_INI_DADOS               7
-
-#define ERROR -1
-#define NOERROR 0
 
 /*
 -----------------------------------------------------
@@ -200,13 +198,8 @@ Serv_Dados melhor_serv(int (*comp)(Serv_Dados x1, Serv_Dados x2)) {
         acha_linha(tabela, i);
         fread(linha, sizeof(char), TAB_TAM_LINHA, tabela);
         Serv_Dados item = get_dados_serv_interna(linha);
-        if(comp(melhor, item) > 0){
-            desaloca_dados(melhor);
+        if(comp(melhor, item) > 0)
             melhor = item;
-        }
-        else{
-            desaloca_dados(item);
-        }
     }
 
     free(linha);
@@ -301,6 +294,29 @@ void atualiza_ultimo_serv(int id) {
     }
     fseek(tabela,  3 * TAB_TAM_LINHA + TAB_ULTIM_SERV, SEEK_SET);
     fprintf(tabela, "%03d", id);
+    fclose(tabela);
+}
+
+void atualiza_total_conex() {
+    FILE *tabela = fopen(NOME_ARQ_TABELA, "r+");
+    if(tabela == NULL){ // verifica se abriu
+        fprintf(stderr, "Erro ao abrir tabela de servidores: %s\n", NOME_ARQ_TABELA);
+        exit (1);
+    }
+
+    char *linha = le_linha(tabela, 1);
+    int soma = pega_num(linha, TAB_CONEX);
+
+    int n = get_quant_servs_interna(tabela);
+
+    for(int i = 2; i <= n; i++) {
+        acha_linha(tabela, i);
+        fread(linha, sizeof(char), TAB_TAM_LINHA, tabela);
+        soma += pega_num(linha, TAB_CONEX);
+    }
+    fseek(tabela,  2 * TAB_TAM_LINHA + TAB_TOTAL_CONEX, SEEK_SET);
+    fprintf(tabela, "%06d", soma);
+    free(linha);
     fclose(tabela);
 }
 

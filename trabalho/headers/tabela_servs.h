@@ -63,4 +63,7 @@ void gera_tabela_servs(int n, int porta);
 // Desaloca as string de host e porta
 void desaloca_dado(Serv_Dados sd);
 
+// Atualiza o total de conexoes da tabela
+void atualiza_total_conex();
+
 #endif

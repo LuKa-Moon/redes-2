@@ -10,6 +10,7 @@
 #define NOME_EXEC_SERV "./servidor"
 #define NOME_EXEC_CLI  "./cliente"
 #define NOME_EXEC_LB  "./lb"
+#define NOME_EXEC_MON "./monitor"
 
 int num_servs = 1;
 int num_clis  = 1;
@@ -107,6 +108,17 @@ int main(int argc, char **argv) {
         cria_processo(NOME_EXEC_CLI, args);
     }
 
+    args[0] = NOME_EXEC_MON;
+
+    free(args[2]);
+    args[2] = NULL;
+
+    strcpy(args[1], nome_tab);
+    cria_processo(NOME_EXEC_MON, args);
+
+    free(args[1]);
+    free(args);
+
     while(mantem_ate_SIGINT()) {
         int d;
         scanf("%d", &d);
@@ -127,8 +139,5 @@ int main(int argc, char **argv) {
     // for(int i = 1; i <= num_servs; i++)
     //     reseta_conexoes(i);
     
-    free(args[2]);
-    free(args[1]);
-    free(args);
     return 0;
 }
