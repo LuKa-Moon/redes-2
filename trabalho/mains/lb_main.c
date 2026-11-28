@@ -57,12 +57,7 @@ void serv_trata_mensagem(char *mensagem) {
     
     // // o melhor servidor pode estar desativado
     // }while(sd.status == DOWN && mantem_ate_SIGINT());
-/*
-    // Trata do num em RR
-    if(pl == RR){
-        incrementa_RR(get_quant_servs());
-    }
-*/
+
     char *resposta = malloc(sizeof(char) * TAM_MAX);
     if(resposta == NULL){
         printf("Erro na alocação 'resposta'\n");
@@ -75,8 +70,24 @@ void serv_trata_mensagem(char *mensagem) {
         sd = melhor_serv(COMPARACAO_SERVS);
         printf("servidor escolhido = %d\n", sd.id);
 
-        cli_cria_conexao(sd.host, sd.porta);
-        cli_envia_mensagem(mensagem, resposta);
+        // ## Refazer o loop ou encerrar a funcao
+        if(cli_cria_conexao(sd.host, sd.porta) == ERROR){
+            printf("ERROR: cli_cria_conexao\n");
+            break;
+            /*
+            free(resposta);
+            return;
+            */
+        }
+
+        if(cli_envia_mensagem(mensagem, resposta) == ERROR){
+            prinff("ERROR: cli_envia_mensagem\n");
+            break;
+            /*
+            free(resposta);
+            return;
+            */
+        }
         cli_encerra_conexao();
 
         // Caso o servidor nao responder
