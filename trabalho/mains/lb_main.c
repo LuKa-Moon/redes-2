@@ -66,6 +66,7 @@ void serv_trata_mensagem(char *mensagem) {
     char *resposta = malloc(sizeof(char) * TAM_MAX);
     if(resposta == NULL){
         printf("Erro na alocação 'resposta'\n");
+        return;
     }
 
     servs_travados = 0;
