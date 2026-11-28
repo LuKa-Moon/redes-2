@@ -21,6 +21,9 @@ Politica define_politica(const char *tipo){
 }
 
 int seleciona_RR(Serv_Dados x1, Serv_Dados x2){
+    if(x1.status == DOWN){
+        return 1;
+    }
     if(x1.id == server_RR){
         return -1;
     }
