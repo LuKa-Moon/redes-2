@@ -28,6 +28,9 @@ int seleciona_RR(Serv_Dados x1, Serv_Dados x2){
 }
 
 int seleciona_LC(Serv_Dados x1, Serv_Dados x2){
+    if(x1.status == DOWN){
+        return 1;
+    }
     if(x1.conexoes >= x2.conexoes){
         return 1;
     }
