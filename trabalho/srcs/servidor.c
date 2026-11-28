@@ -105,9 +105,8 @@ int serv_escuta(char *porta) {
             trata_conexao();
             exit(0);
         }  
-
-        serv_finaliza_conexao();
         // Pai fecha conexão com o cliente
+        serv_finaliza_conexao();
         close(connfd); 
     }
 

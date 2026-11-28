@@ -5,21 +5,23 @@
 
 #define TAB_NUM_SERVS              48
 #define TAB_TOTAL_CONEX            47
+#define TAB_ULTIM_SERV             48
 #define TAB_ID                      2
 #define TAB_CONEX                   8
 #define TAB_HOST                   19
 #define TAB_PORTA                  37
 #define TAB_STATUS                 45
 #define TAB_TAM_LINHA              54
-#define TAB_INI_DADOS               6
+#define TAB_INI_DADOS               7
 
 #define ERROR -1
 #define NOERROR 0
 
 /*
 -----------------------------------------------------
-| Número de servidores:                         000 |
-| Total de conexões:                           0000 |
+| Numero de servidores:                         000 |
+| Total de conexoes:                         000000 |
+| Ultimo servidor conectado:                    000 |
 |---------------------------------------------------|
 | ID  | Conexões | Host            | Porta | Status |
 |---------------------------------------------------|
@@ -32,7 +34,7 @@ char *NOME_ARQ_TABELA;
 /* FUNÇÕES INTERNAS */
 
 void acha_linha(FILE *tabela, int id) {
-    fseek(tabela, TAB_TAM_LINHA * (TAB_INI_DADOS + id - 1) + 3, SEEK_SET);
+    fseek(tabela, TAB_TAM_LINHA * (TAB_INI_DADOS + id - 1) + 1, SEEK_SET);
 }
 
 char *le_linha(FILE *tabela, int id) {
@@ -131,6 +133,19 @@ int get_total_conexoes() {
     return total;
 }
 
+int get_ultimo_serv() {
+    FILE *tabela = fopen(NOME_ARQ_TABELA, "r+");
+    if(tabela == NULL){ // verifica se abriu
+        fprintf(stderr, "Erro ao abrir tabela de servidores: %s\n", NOME_ARQ_TABELA);
+        return NOERROR;
+    }
+    int ultimo;
+    fseek(tabela,  3 * TAB_TAM_LINHA + TAB_ULTIM_SERV, SEEK_SET);
+    fscanf(tabela, "%d", &ultimo);
+    fclose(tabela);
+    return ultimo;
+}
+
 int tem_servidores_ativos() {
     FILE *tabela = fopen(NOME_ARQ_TABELA, "r+");
     if(tabela == NULL){ // verifica se abriu
@@ -227,26 +242,6 @@ void status_serv_up(int id) {
     fclose(tabela);
 }
 
-void flip_status_serv(int id) {
-    FILE *tabela = fopen(NOME_ARQ_TABELA, "r+");
-    if(tabela == NULL){ // verifica se abriu
-        fprintf(stderr, "Erro ao abrir tabela de servidores: %s\n", NOME_ARQ_TABELA);
-        return;
-    }
-    char *linha = le_linha(tabela, id);
-    Status status = pega_status(linha);
-
-    acha_linha(tabela, id);
-    fseek(tabela, TAB_STATUS, SEEK_CUR);
-    
-    if(status == UP)
-        fprintf(tabela, "DOWN");
-    else
-        fprintf(tabela, "UP  ");
-    fclose(tabela);
-    free(linha);
-}
-
 void incrementa_conexoes(int id) {
     FILE *tabela = fopen(NOME_ARQ_TABELA, "r+");
     if(tabela == NULL){ // verifica se abriu
@@ -259,7 +254,7 @@ void incrementa_conexoes(int id) {
     acha_linha(tabela, id);
     fseek(tabela, TAB_CONEX, SEEK_CUR);
     conex++;
-    fprintf(tabela, "%04d", conex);
+    fprintf(tabela, "%06d", conex);
     fclose(tabela);
     free(linha);
 }
@@ -276,7 +271,7 @@ void decrementa_conexoes(int id) {
     acha_linha(tabela, id);
     fseek(tabela, TAB_CONEX, SEEK_CUR);
     conex--;
-    fprintf(tabela, "%04d", conex);
+    fprintf(tabela, "%06d", conex);
     fclose(tabela);
     free(linha);    // libera linha
 }
@@ -289,7 +284,18 @@ void reseta_conexoes(int id) {
     }
     acha_linha(tabela, id);
     fseek(tabela, TAB_CONEX, SEEK_CUR);
-    fprintf(tabela, "0000");
+    fprintf(tabela, "000000");
+    fclose(tabela);
+}
+
+void atualiza_ultimo_serv(int id) {
+    FILE *tabela = fopen(NOME_ARQ_TABELA, "r+");
+    if(tabela == NULL){ // verifica se abriu
+        fprintf(stderr, "Erro ao abrir tabela de servidores: %s\n", NOME_ARQ_TABELA);
+        return;
+    }
+    fseek(tabela,  3 * TAB_TAM_LINHA + TAB_ULTIM_SERV, SEEK_SET);
+    fprintf(tabela, "%03d", id);
     fclose(tabela);
 }
 
@@ -299,14 +305,16 @@ void desaloca_dado(Serv_Dados sd) {
 }
 
 #define LINHA_HORIZONTAL   "-----------------------------------------------------\n"
-#define CAMPO_NUM_SERVS    "| Número de servidores:                         "
-#define LINHA_QUANT_CONECT "| Total de conexões:                           0000 |\n"
+#define CAMPO_NUM_SERVS    "| Numero de servidores:                         "
+#define LINHA_QUANT_CONECT "| Total de conexoes:                         000000 |\n"
+#define CAMPO_ULTIMO_CONEC "| Ultimo servidor conectado:                    "
 #define CABECALHO          "| ID  | Conexões | Host            | Porta | Status |\n"
 void gera_tabela_servs(int n, int porta) {
 /*
 -----------------------------------------------------
-| Número de servidores:                         000 |
-| Total de conexões:                           0000 |
+| Numero de servidores:                         000 |
+| Total de conexoes:                           0000 |
+| Ultimo servidor conectado:                    000 |
 |---------------------------------------------------|
 | ID  | Conexões | Host            | Porta | Status |
 |---------------------------------------------------|
@@ -321,14 +329,16 @@ void gera_tabela_servs(int n, int porta) {
 
     fprintf(saida, LINHA_HORIZONTAL);
     fprintf(saida, CAMPO_NUM_SERVS);
-    fprintf(saida, "%3d |\n", n);
+    fprintf(saida, "%03d |\n", n);
     fprintf(saida, LINHA_QUANT_CONECT);
+    fprintf(saida, CAMPO_ULTIMO_CONEC);
+    fprintf(saida, "%03d |\n", n);
     fprintf(saida, LINHA_HORIZONTAL);
     fprintf(saida, CABECALHO);
     fprintf(saida, LINHA_HORIZONTAL);
 
     for(int i = 1; i <= n; i++) {
-        fprintf(saida, "| %03d | 0000     | 127.0.1.1       | %05d | DOWN   |\n",
+        fprintf(saida, "| %03d | 000000   | 127.0.1.1       | %05d | DOWN   |\n",
                            i,                             i + porta);
     }
     

@@ -110,7 +110,11 @@ int main(int argc, char **argv) {
     while(mantem_ate_SIGINT()) {
         int d;
         scanf("%d", &d);
-        printf("O scanf funciona %d\n", d);
+        d--;
+        if(d >= 0 && d < num_servs) {
+            kill(procs_criados[d], SIGINT);
+            procs_criados[d] = 0;
+        }
     }
 
     for(int i = 0; i < proc_atual; i++) {
@@ -119,9 +123,9 @@ int main(int argc, char **argv) {
         }
     }
 
-    sleep(1);
-    for(int i = 1; i <= num_servs; i++)
-        reseta_conexoes(i);
+    // sleep(3);
+    // for(int i = 1; i <= num_servs; i++)
+    //     reseta_conexoes(i);
     
     free(args[2]);
     free(args[1]);

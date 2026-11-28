@@ -3,6 +3,7 @@
 #include <string.h>
 #include <limits.h>
 
+#include "../headers/tabela_servs.h"
 #include "../headers/lb.h"
 
 int server_RR = 0; // Variável global para armazenar o índice do próximo servidor a ser selecionado
@@ -21,16 +22,24 @@ Politica define_politica(const char *tipo){
 }
 
 int seleciona_RR(Serv_Dados x1, Serv_Dados x2){
-    if(x1.id == server_RR){
+    int tam = get_quant_servs();
+    if(x1.id == get_ultimo_serv()){
+        if(x1.status == DOWN) {
+            atualiza_ultimo_serv((x1.id + 1)% tam + 1);
+            return 1;
+        }
         return -1;
     }
     return 1;
 }
 
 int seleciona_LC(Serv_Dados x1, Serv_Dados x2){
-    if(x1.conexoes >= x2.conexoes){
+    if(x1.status == DOWN)
         return 1;
-    }
+    if(x2.status == DOWN)
+        return -1;
+    if(x1.conexoes >= x2.conexoes)
+        return 1;
     return -1;
 }
 

@@ -9,8 +9,12 @@
 
 int id;
 
-void serv_inicia_conexao() {}
-void serv_finaliza_conexao() {}
+void serv_inicia_conexao() {
+    incrementa_conexoes(id);
+}
+void serv_finaliza_conexao() {
+    
+}
 
 int serv_continua() {
     return mantem_ate_SIGINT();
@@ -23,12 +27,10 @@ int serv_mantem_conexao(char *mensagem) {
 void serv_trata_mensagem(char *mensagem) {
     if(mensagem == NULL || strlen(mensagem) == 0)
         return;
-
-    incrementa_conexoes(id);
+    
     sleep(rand() % SONO);
     extern char *serv_nome;
     serv_responde(serv_nome);
-    decrementa_conexoes(id);
 }
 
 int main(int argc, char **argv) {
@@ -55,7 +57,7 @@ int main(int argc, char **argv) {
 
     int retorno = serv_escuta(argv[2]);
 
-    reseta_conexoes(id);
+    //reseta_conexoes(id);
     status_serv_down(id);
     free(serv_nome);
     return retorno;

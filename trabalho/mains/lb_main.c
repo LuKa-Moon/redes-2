@@ -20,13 +20,16 @@ int serv_mantem_conexao(char *mensagem) {
     return 0;
 }
 
-void serv_inicia_conexao() {}
+void serv_inicia_conexao() {
+    int prox = get_ultimo_serv();
+    prox++;
+    if(prox > get_quant_servs())
+        prox = 1;
+    atualiza_ultimo_serv(prox); 
+}
 
 void serv_finaliza_conexao() {
-    if(pl == RR) {
-        for(int i = 0; i < servs_travados; i++)
-            incrementa_RR(get_quant_servs());
-    }
+    
 }
 
 void serv_trata_mensagem(char *mensagem) {
@@ -84,7 +87,7 @@ void serv_trata_mensagem(char *mensagem) {
                 incrementa_RR(get_quant_servs());
             }
             servs_travados++;
-            reseta_conexoes(sd.id);
+            //reseta_conexoes(sd.id);
         }
             
     } while(strlen(resposta) == 0 && mantem_ate_SIGINT() && tem_servidores_ativos());
@@ -96,7 +99,7 @@ void serv_trata_mensagem(char *mensagem) {
     }
 
     // achou o servidor
-    serv_responde(resposta);   
+    serv_responde(resposta);  
 }
 
 int main(int argc, char *argv[]) {
