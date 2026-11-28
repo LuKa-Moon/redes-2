@@ -60,15 +60,11 @@ void serv_trata_mensagem(char *mensagem) {
     
     // // o melhor servidor pode estar desativado
     // }while(sd.status == DOWN && mantem_ate_SIGINT());
-/*
-    // Trata do num em RR
-    if(pl == RR){
-        incrementa_RR(get_quant_servs());
-    }
-*/
+
     char *resposta = malloc(sizeof(char) * TAM_MAX);
     if(resposta == NULL){
         printf("Erro na alocação 'resposta'\n");
+        return;
     }
 
     servs_travados = 0;
@@ -77,10 +73,27 @@ void serv_trata_mensagem(char *mensagem) {
         sd = melhor_serv(COMPARACAO_SERVS);
         printf("servidor escolhido = %d\n", sd.id);
 
-        cli_cria_conexao(sd.host, sd.porta);
-        cli_envia_mensagem(mensagem, resposta);
+        // ## Refazer o loop ou encerrar a funcao
+        if(cli_cria_conexao(sd.host, sd.porta) == ERROR){
+            printf("ERROR: cli_cria_conexao\n");
+            break;
+            /*
+            free(resposta);
+            return;
+            */
+        }
+
+        if(cli_envia_mensagem(mensagem, resposta) == ERROR){
+            prinff("ERROR: cli_envia_mensagem\n");
+            break;
+            /*
+            free(resposta);
+            return;
+            */
+        }
         cli_encerra_conexao();
 
+        // Caso o servidor nao responder
         if(strlen(resposta) == 0) {
             status_serv_down(sd.id);
             if(pl == RR) {
@@ -99,7 +112,9 @@ void serv_trata_mensagem(char *mensagem) {
     }
 
     // achou o servidor
-    serv_responde(resposta);  
+    serv_responde(resposta);   
+
+    free(resposta);
 }
 
 int main(int argc, char *argv[]) {
@@ -108,12 +123,6 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "Uso correto: %s <nome_tabela_servs> <tipo_politica> <porta>\n", argv[0]);
         return ERROR;
     } 
-
-    pl = define_politica(argv[2]);
-    if(pl == PL_INVALIDA) {
-        fprintf(stderr, "Uso correto: %s <nome_tabela_servs> tipo <porta>\n", argv[0]);
-        return ERROR;
-    }
 
     // Inicializa variáveis para poder usar
     // mantem_ate_SIGINT, que permite encerrar graciosamente com ^C
@@ -127,7 +136,12 @@ int main(int argc, char *argv[]) {
     define_nome_arq_tabela(argv[1]);
 
     // Escolher funcao de comparacao de servs
-    // Sugiro passar por argv
+    pl = define_politica(argv[2]);
+    if(pl == PL_INVALIDA) {
+        fprintf(stderr, "Uso correto: %s <nome_tabela_servs> tipo <porta>\n", argv[0]);
+        return ERROR;
+    }
+
     if(pl == RR){
         COMPARACAO_SERVS = seleciona_RR;
     }

@@ -74,14 +74,18 @@ int cli_envia_mensagem(char *envio, char *resposta) {
     memcpy(buffer, envio, TAM_MAX);
 
     // Envia mensagem para o servidor
-    if(send(sockfd, buffer, TAM_MAX, 0) == ERROR)
+    if(send(sockfd, buffer, TAM_MAX, 0) == ERROR){
+        free(buffer);
         return ERROR;
+    }
 
     buffer[0] = 0;
 
     // Recebe resposta do servidor
-    if(recv(sockfd, buffer, TAM_MAX, 0) == ERROR)
+    if(recv(sockfd, buffer, TAM_MAX, 0) == ERROR){
+        free(buffer);
         return ERROR;
+    }
 
     memcpy(resposta, buffer, TAM_MAX);
     free(buffer);

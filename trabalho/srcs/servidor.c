@@ -128,7 +128,11 @@ void serv_responde(char *resposta) {
         return;
     }
     memcpy(buffer, resposta, TAM_MAX);
-    send(connfd, buffer, TAM_MAX, 0);
+    if(send(connfd, buffer, TAM_MAX, 0) == ERROR){
+        printf("ERROR: send serv_responde\n");
+        free(buffer);
+        return;
+    }
     
     printf("    [%s] Resposta enviada: [%s]\n", serv_nome, resposta);
     free(buffer);
