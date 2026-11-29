@@ -300,7 +300,7 @@ void incrementa_conexoes(int id) {
     acha_linha(tabela, id);
     fseek(tabela, TAB_CONEX, SEEK_CUR);
     conex++;
-    fprintf(tabela, "%06d", conex);
+    fprintf(tabela, "%04d", conex);
     fclose(tabela);
     free(linha);
 }
@@ -317,7 +317,7 @@ void decrementa_conexoes(int id) {
     acha_linha(tabela, id);
     fseek(tabela, TAB_CONEX, SEEK_CUR);
     conex--;
-    fprintf(tabela, "%06d", conex);
+    fprintf(tabela, "%04d", conex);
     fclose(tabela);
     free(linha);    // libera linha
 }
@@ -330,7 +330,7 @@ void reseta_conexoes(int id) {
     }
     acha_linha(tabela, id);
     fseek(tabela, TAB_CONEX, SEEK_CUR);
-    fprintf(tabela, "000000");
+    fprintf(tabela, "0000");
     fclose(tabela);
 }
 
