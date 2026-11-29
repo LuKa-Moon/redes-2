@@ -84,7 +84,7 @@ void serv_trata_mensagem(char *mensagem) {
         }
 
         if(cli_envia_mensagem(mensagem, resposta) == ERROR){
-            prinff("ERROR: cli_envia_mensagem\n");
+            printf("ERROR: cli_envia_mensagem\n");
             break;
             /*
             free(resposta);

@@ -201,11 +201,11 @@ Serv_Dados melhor_serv(int (*comp)(Serv_Dados x1, Serv_Dados x2)) {
         fread(linha, sizeof(char), TAB_TAM_LINHA, tabela);
         Serv_Dados item = get_dados_serv_interna(linha);
         if(comp(melhor, item) > 0){
-            desaloca_dados(melhor);
+            desaloca_dado(melhor);
             melhor = item;
         }
         else{
-            desaloca_dados(item);
+            desaloca_dado(item);
         }
     }
 
