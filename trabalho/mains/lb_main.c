@@ -73,9 +73,7 @@ void serv_trata_mensagem(char *mensagem) {
         if(COMPARACAO_SERVS == seleciona_LC)
             sd = melhor_serv(COMPARACAO_SERVS);
         else {
-            int ultimo_serv = get_ultimo_serv();
-            sd = get_dados_serv(ultimo_serv == get_quant_servs() ? 1 : ultimo_serv + 1);
-            atualiza_ultimo_serv(sd.id);
+            sd = get_dados_serv(get_set_ultimo_serv());
         }
         printf("servidor escolhido = %d\n", sd.id);
 
