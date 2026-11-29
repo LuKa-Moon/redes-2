@@ -72,9 +72,11 @@ void serv_trata_mensagem(char *mensagem) {
         // Escolhendo o servidor com base em COMPARACAO_SERVS
         if(COMPARACAO_SERVS == seleciona_LC)
             sd = melhor_serv(COMPARACAO_SERVS);
-        else {
+        else 
             sd = get_dados_serv(get_set_ultimo_serv());
-        }
+
+        if(sd.id < 0) break;
+
         printf("servidor escolhido = %d\n", sd.id);
 
         // ## Refazer o loop ou encerrar a funcao

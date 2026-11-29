@@ -189,9 +189,16 @@ Serv_Dados get_dados_serv(int id) {
         exit(1);
     }
 
+    Serv_Dados sd;
+
+    if(id < 0) {
+        sd.id = -1;
+        return sd;
+    }
+
     char *linha = le_linha(tabela, id);
 
-    Serv_Dados sd = get_dados_serv_interna(linha);
+    sd = get_dados_serv_interna(linha);
 
     fclose(tabela);
     free(linha);
@@ -333,13 +340,25 @@ int get_set_ultimo_serv() {
         fprintf(stderr, "Erro ao abrir tabela de servidores: %s\n", NOME_ARQ_TABELA);
         return NOERROR;
     }
-    int ultimo;
+    int ultimo, novo;
     fseek(tabela,  3 * TAB_TAM_LINHA + TAB_ULTIM_SERV, SEEK_SET);
     fscanf(tabela, "%d", &ultimo);
-    int novo = ultimo == get_quant_servs_interna(tabela) ? 1 : ultimo + 1;
+
+    int i;
+    int quant = get_quant_servs_interna(tabela);
+    for (i = 1; i <= quant; i++) {
+        if(get_status_servs_interna(tabela, ultimo) == DOWN) 
+            ultimo = ultimo == quant ? 1 : ultimo + 1;
+        else break;
+    }
+
+    novo = ultimo == quant ? 1 : ultimo + 1;
     fseek(tabela,  3 * TAB_TAM_LINHA + TAB_ULTIM_SERV, SEEK_SET);
     fprintf(tabela, "%03d", novo);
     fclose(tabela);
+
+    if(i > quant)
+        return -1;
     return ultimo;
 }
 

@@ -47,7 +47,7 @@ void registra_opts(int argc, char **argv) {
 }
 
 void cria_processo(char *comando, char **co_args, int pos) {
-    if(pos > 0) {
+    if(pos >= 0) {
         procs_criados[pos] = fork();
         if(procs_criados[pos] == 0) {
             execv(comando, co_args);
@@ -160,11 +160,11 @@ int main(int argc, char **argv) {
         scanf("%d", &d);
         d--;
         if(d >= 0 && d < num_servs) {
-            if(procs_criados[d] == 0)
+            if(procs_criados[d] == -1)
                 cria_servidor(d + 1, d);
             else {
                 kill(procs_criados[d], SIGINT);
-                procs_criados[d] = 0;
+                procs_criados[d] = -1;
             }
         }
     }
