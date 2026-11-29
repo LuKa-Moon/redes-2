@@ -291,6 +291,21 @@ void reseta_conexoes(int id) {
     fclose(tabela);
 }
 
+int get_set_ultimo_serv() {
+    FILE *tabela = fopen(NOME_ARQ_TABELA, "r+");
+    if(tabela == NULL){ // verifica se abriu
+        fprintf(stderr, "Erro ao abrir tabela de servidores: %s\n", NOME_ARQ_TABELA);
+        return NOERROR;
+    }
+    int ultimo;
+    int novo = ultimo == get_quant_servs() ? 1 : ultimo + 1;
+    fseek(tabela,  3 * TAB_TAM_LINHA + TAB_ULTIM_SERV, SEEK_SET);
+    fscanf(tabela, "%d", &ultimo);
+    fprintf(tabela, "%03d", novo);
+    fclose(tabela);
+    return ultimo;
+}
+
 void atualiza_ultimo_serv(int id) {
     FILE *tabela = fopen(NOME_ARQ_TABELA, "r+");
     if(tabela == NULL){ // verifica se abriu

@@ -25,9 +25,6 @@ int get_total_conexoes();
 // Retorna 1 caso contrário
 int tem_servidores_ativos();
 
-// Retorna o ultimo serv (registro da tabela)
-int get_ultimo_serv();
-
 // Lê os dados de um servidor
 Serv_Dados get_dados_serv(int id);
 
@@ -54,8 +51,8 @@ void decrementa_conexoes(int id);
 // Faz conexoes == 0 no servidor
 void reseta_conexoes(int id);
 
-// Atualiza o campo ultimo serv para id
-void atualiza_ultimo_serv(int id);
+// retorna o ultimo servidor e passa para o proximo 
+int get_set_ultimo_serv();
 
 // Gera uma tabela de servidores de tamanho n
 void gera_tabela_servs(int n, int porta);
