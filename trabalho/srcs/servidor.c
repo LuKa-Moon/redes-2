@@ -27,11 +27,11 @@ void trata_conexao() {
         memset(buffer, 0, TAM_MAX);
         recv(connfd, buffer, TAM_MAX, 0);
         
-        printf("    [%s] Mensagem recebida: [%s]\n", serv_nome, buffer);
+        fprintf(stderr, "    [%s] Mensagem recebida: [%s]\n", serv_nome, buffer);
         serv_trata_mensagem(buffer);
     } while(serv_continua() && serv_mantem_conexao(buffer));
 
-    printf("    [%s] Conexão finalizada\n", serv_nome);
+    fprintf(stderr, "    [%s] Conexão finalizada\n", serv_nome);
     free(buffer);
     close(connfd);
 }
@@ -85,7 +85,7 @@ int serv_escuta(char *porta) {
 
     // Loop principal, aceita conexões iterativamente
     while (serv_continua()) {
-        printf("[%s] Aguardando conexões...\n", serv_nome);
+        fprintf(stderr, "[%s] Aguardando conexões...\n", serv_nome);
 
         // Aceita conexão de um cliente
         connfd = accept(sockfd, (struct sockaddr *)&cliente_addr, &addr_len);
@@ -94,7 +94,7 @@ int serv_escuta(char *porta) {
             continue;
         }
 
-        printf("[%s] Cliente conectado.\n", serv_nome);
+        fprintf(stderr, "[%s] Cliente conectado.\n", serv_nome);
         serv_inicia_conexao();
 
         int garfo = fork();
@@ -113,7 +113,7 @@ int serv_escuta(char *porta) {
     // Fecha socket de escuta
     close(sockfd);
 
-    printf("[%s] Servidor encerrado\n", serv_nome);
+    fprintf(stderr, "[%s] Servidor encerrado\n", serv_nome);
     return NOERROR;
 }
 
@@ -134,6 +134,6 @@ void serv_responde(char *resposta) {
         return;
     }
     
-    printf("    [%s] Resposta enviada: [%s]\n", serv_nome, resposta);
+    fprintf(stderr, "    [%s] Resposta enviada: [%s]\n", serv_nome, resposta);
     free(buffer);
 }
