@@ -21,11 +21,11 @@ int serv_mantem_conexao(char *mensagem) {
 }
 
 void serv_inicia_conexao() {
-    int prox = get_ultimo_serv();
-    prox++;
-    if(prox > get_quant_servs())
-        prox = 1;
-    atualiza_ultimo_serv(prox); 
+    // int prox = get_ultimo_serv();
+    // prox++;
+    // if(prox > get_quant_servs())
+    //     prox = 1;
+    // atualiza_ultimo_serv(prox); 
 }
 
 void serv_finaliza_conexao() {
@@ -70,7 +70,13 @@ void serv_trata_mensagem(char *mensagem) {
     servs_travados = 0;
     do {
         // Escolhendo o servidor com base em COMPARACAO_SERVS
-        sd = melhor_serv(COMPARACAO_SERVS);
+        if(COMPARACAO_SERVS == seleciona_LC)
+            sd = melhor_serv(COMPARACAO_SERVS);
+        else {
+            int ultimo_serv = get_ultimo_serv();
+            sd = get_dados_serv(ultimo_serv == get_quant_servs() ? 1 : ultimo_serv + 1);
+            atualiza_ultimo_serv(sd.id);
+        }
         printf("servidor escolhido = %d\n", sd.id);
 
         // ## Refazer o loop ou encerrar a funcao

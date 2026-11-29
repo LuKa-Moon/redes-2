@@ -25,7 +25,7 @@ int seleciona_RR(Serv_Dados x1, Serv_Dados x2){
     int tam = get_quant_servs();
     if(x1.id == get_ultimo_serv()){
         if(x1.status == DOWN) {
-            atualiza_ultimo_serv((x1.id + 1)% tam + 1);
+            atualiza_ultimo_serv(x1.id == tam ? 1 : x1.id + 1);
             return 1;
         }
         return -1;
@@ -44,5 +44,7 @@ int seleciona_LC(Serv_Dados x1, Serv_Dados x2){
 }
 
 void incrementa_RR(int tam){
-    server_RR = (server_RR + 1)% tam;
+    server_RR++;
+    if(server_RR > tam)
+        server_RR = 1;
 }
