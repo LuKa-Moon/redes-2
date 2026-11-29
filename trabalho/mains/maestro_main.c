@@ -19,6 +19,12 @@ int proc_atual = 0;
 char *nome_tab;
 int *procs_criados;
 
+void imprime_inicio() {
+    printf("Digite um número entre 1 e %d e aperte enter para derrubar o servidor correspondente\n", num_servs);
+    printf("Insira o número novamente para recuperá-lo\n");
+    printf("Para parar a execução, digite Ctrl + C\n");
+}
+
 void registra_opts(int argc, char **argv) {
     int opt = getopt(argc, argv, "s:c:rt:");
     while(opt > 0) {
@@ -141,33 +147,41 @@ int main(int argc, char **argv) {
     gera_tabela_servs(num_servs, lb_porta);
 
     procs_criados = malloc(sizeof(int) * (num_servs + num_clis + 5));
+
+    system("clear");
     
     for(int i = 1; i <= num_servs; i++)
         cria_servidor(i, -1);
 
-    sleep(2);
+    sleep(1);
 
     cria_lb(lb_porta);
     
-    sleep(2);
-    for(int i = 1; i <= num_clis; i++) {
+    sleep(1);
+    for(int i = 1; i <= num_clis; i++)
         cria_cliente(i, lb_porta);
-    }
 
     cria_monitor();
+
+    imprime_inicio();
 
     while(mantem_ate_SIGINT()) {
         int d;
         scanf("%d", &d);
         d--;
         if(d >= 0 && d < num_servs) {
-            if(procs_criados[d] == -1)
+            if(procs_criados[d] == -1) {
                 cria_servidor(d + 1, d);
+                printf("Recuperando Servidor %d\n", d + 1);
+            }
             else {
                 kill(procs_criados[d], SIGINT);
                 procs_criados[d] = -1;
+                printf("Derrubando Servidor %d\n", d + 1);
             }
         }
+        else 
+            printf("Comando inválido.\n");
     }
 
     for(int i = 0; i < proc_atual; i++) {

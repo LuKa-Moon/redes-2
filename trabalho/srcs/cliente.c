@@ -43,7 +43,6 @@ int cli_cria_conexao(char *host, char *porta) {
 
     // Conecta ao servidor
     if (connect(sockfd, res->ai_addr, res->ai_addrlen) < 0) {
-        //fprintf(stderr, "connect\n");
         close(sockfd);
         freeaddrinfo(res);
         return ERROR;
@@ -68,7 +67,6 @@ int cli_envia_mensagem(char *envio, char *resposta) {
     }
 
     // Lê mensagem do usuário
-    // fprintf(stderr, "[%s] Enviou uma mensagem: [%s]\n", cli_nome, envio);
     memcpy(buffer, envio, TAM_MAX);
 
     // Envia mensagem para o servidor

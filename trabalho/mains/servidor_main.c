@@ -60,7 +60,6 @@ int main(int argc, char **argv) {
 
     int retorno = serv_escuta(argv[2]);
 
-    //reseta_conexoes(id);
     status_serv_down(id);
     free(serv_nome);
     return retorno;

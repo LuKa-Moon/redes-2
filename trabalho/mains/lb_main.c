@@ -12,7 +12,6 @@
 
 int (*COMPARACAO_SERVS)(Serv_Dados x1, Serv_Dados x2);
 Politica pl;
-int servs_travados;
 
 int serv_continua() {
     return mantem_ate_SIGINT();
@@ -53,11 +52,10 @@ void serv_trata_mensagem(char *mensagem) {
         return;
     }
 
-    servs_travados = 0;
     do {
-        // Escolhendo o servidor com base em COMPARACAO_SERVS
-        if(COMPARACAO_SERVS == seleciona_LC)
-            sd = melhor_serv(COMPARACAO_SERVS);
+        // Escolhendo o servidor com base na politica
+        if(pl == LC)
+            sd = melhor_serv(seleciona_LC);
         else 
             sd = get_dados_serv(get_set_ultimo_serv());
 
@@ -66,25 +64,15 @@ void serv_trata_mensagem(char *mensagem) {
         fprintf(stderr, "    [%s] Enviando mensagem [%s] para [Servidor %d]\n", NOME_LB, mensagem, sd.id);
 
         // ## Refazer o loop ou encerrar a funcao
-        if(cli_cria_conexao(sd.host, sd.porta) == ERROR){
-            printf("ERROR: cli_cria_conexao\n");
-            break;
-        }
+        if(cli_cria_conexao(sd.host, sd.porta) == ERROR) break;
 
-        if(cli_envia_mensagem(mensagem, resposta) == ERROR){
-            printf("ERROR: cli_envia_mensagem\n");
-            break;
-        }
+        if(cli_envia_mensagem(mensagem, resposta) == ERROR) break;
+        
         cli_encerra_conexao();
 
         // Caso o servidor nao responder
-        if(strlen(resposta) == 0) {
+        if(strlen(resposta) == 0)
             status_serv_down(sd.id);
-            if(pl == RR) {
-                incrementa_RR(get_quant_servs());
-            }
-            servs_travados++;
-        }
             
     } while(strlen(resposta) == 0 && mantem_ate_SIGINT() && tem_servidores_ativos());
     
@@ -93,7 +81,6 @@ void serv_trata_mensagem(char *mensagem) {
 
     // achou o servidor
     serv_responde(resposta);   
-    // fprintf(stderr, "    [%s] Retornou [%s] para []\n", NOME_LB, resposta);
 
     free(resposta);
 }
@@ -123,11 +110,5 @@ int main(int argc, char *argv[]) {
         return ERROR;
     }
 
-    if(pl == RR){
-        COMPARACAO_SERVS = seleciona_RR;
-    }
-    else if(pl == LC){
-        COMPARACAO_SERVS = seleciona_LC;
-    }
     return serv_escuta(argv[3]);
 }
