@@ -391,7 +391,7 @@ void atualiza_total_conex() {
         soma += pega_num(linha, TAB_CONEX);
     }
     fseek(tabela,  2 * TAB_TAM_LINHA + TAB_TOTAL_CONEX, SEEK_SET);
-    fprintf(tabela, "%06d", soma);
+    fprintf(tabela, "%04d", soma);
     free(linha);
     fclose(tabela);
 }
