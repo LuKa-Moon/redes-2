@@ -52,13 +52,13 @@ int cli_cria_conexao(char *host, char *porta) {
     // Libera memória da estrutura res
     freeaddrinfo(res);
 
-    printf("[%s] Cliente conectado\n", cli_nome);
+    fprintf(stderr, "[%s] Cliente conectado\n", cli_nome);
     return NOERROR;
 }
 
 void cli_encerra_conexao() {
     // Fecha socket
-    printf("[%s] Cliente encerrado\n", cli_nome);
+    fprintf(stderr, "[%s] Cliente encerrado\n", cli_nome);
     close(sockfd);
 }
 
@@ -70,7 +70,7 @@ int cli_envia_mensagem(char *envio, char *resposta) {
     }
 
     // Lê mensagem do usuário
-    printf("[%s] Enviou uma mensagem: [%s]\n", cli_nome, envio);
+    fprintf(stderr, "[%s] Enviou uma mensagem: [%s]\n", cli_nome, envio);
     memcpy(buffer, envio, TAM_MAX);
 
     // Envia mensagem para o servidor

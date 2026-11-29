@@ -31,9 +31,9 @@ int main(int argc, char **argv) {
         sleep(rand() % SONO);
 
         if(cli_envia_mensagem(cli_nome, resposta) == ERROR)
-            printf("[%s] não recebeu resposta\n", cli_nome);
+            fprintf(stderr, "[%s] não recebeu resposta\n", cli_nome);
         else
-            printf("[%s] Resposta recebida: [%s]\n", cli_nome, resposta);
+            fprintf(stderr, "[%s] Resposta recebida: [%s]\n", cli_nome, resposta);
         sleep(rand() % SONO);
 
         cli_encerra_conexao();
