@@ -298,9 +298,9 @@ int get_set_ultimo_serv() {
         return NOERROR;
     }
     int ultimo;
-    int novo = ultimo == get_quant_servs() ? 1 : ultimo + 1;
     fseek(tabela,  3 * TAB_TAM_LINHA + TAB_ULTIM_SERV, SEEK_SET);
     fscanf(tabela, "%d", &ultimo);
+    int novo = ultimo == get_quant_servs() ? 1 : ultimo + 1;
     fprintf(tabela, "%03d", novo);
     fclose(tabela);
     return ultimo;
