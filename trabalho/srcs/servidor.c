@@ -83,16 +83,10 @@ int serv_escuta(char *porta) {
 
     // Loop principal, aceita conexões iterativamente
     while (serv_continua()) {
-        fprintf(stderr, "[%s] Aguardando conexões...\n", serv_nome);
-
         // Aceita conexão de um cliente
         connfd = accept(sockfd, (struct sockaddr *)&cliente_addr, &addr_len);
-        if (connfd < 0) {
-            //fprintf(stderr, "accept\n");
-            continue;
-        }
+        if (connfd < 0) continue;
 
-        fprintf(stderr, "[%s] Cliente conectado.\n", serv_nome);
         serv_inicia_conexao();
 
         int garfo = fork();
@@ -111,7 +105,6 @@ int serv_escuta(char *porta) {
     // Fecha socket de escuta
     close(sockfd);
 
-    fprintf(stderr, "[%s] Servidor encerrado\n", serv_nome);
     return NOERROR;
 }
 

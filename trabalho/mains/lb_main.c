@@ -43,10 +43,7 @@ void serv_trata_mensagem(char *mensagem) {
     */
 
     // Verificar se tem servidores ativos antes de escolher 
-    if(tem_servidores_ativos() == 0){
-        printf("Nenhum Servidor esta ativo\n");
-        return;
-    }
+    if(tem_servidores_ativos() == 0) return;
 
     Serv_Dados sd;
 
@@ -67,7 +64,6 @@ void serv_trata_mensagem(char *mensagem) {
         if(sd.id < 0) break;
 
         fprintf(stderr, "    [%s] Enviando mensagem [%s] para [Servidor %d]\n", NOME_LB, mensagem, sd.id);
-        printf("servidor escolhido = %d\n", sd.id);
 
         // ## Refazer o loop ou encerrar a funcao
         if(cli_cria_conexao(sd.host, sd.porta) == ERROR){
@@ -93,10 +89,7 @@ void serv_trata_mensagem(char *mensagem) {
     } while(strlen(resposta) == 0 && mantem_ate_SIGINT() && tem_servidores_ativos());
     
     // Verificar se tem servidores ativos antes de responder 
-    if(tem_servidores_ativos() == 0){
-        printf("Nenhum Servidor esta ativo\n");
-        return;
-    }
+    if(tem_servidores_ativos() == 0) return;
 
     // achou o servidor
     serv_responde(resposta);   

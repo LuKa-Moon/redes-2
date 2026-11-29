@@ -317,7 +317,7 @@ void decrementa_conexoes(int id) {
 
     acha_linha(tabela, id);
     fseek(tabela, TAB_CONEX, SEEK_CUR);
-    conex--;
+    conex = conex == 0 ? 0 : conex - 1;  // pode estar desatualizado, sem a conexao atual
     fprintf(tabela, "%04d", conex);
     fclose(tabela);
     free(linha);    // libera linha

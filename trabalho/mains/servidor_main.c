@@ -27,8 +27,6 @@ int serv_mantem_conexao(char *mensagem) {
 void serv_trata_mensagem(char *mensagem) {
     extern char *serv_nome;
 
-    fprintf(stderr, "    [%s] Mensagem recebida: [%s]\n", serv_nome, mensagem);
-
     if(mensagem == NULL || strlen(mensagem) == 0)
         return;
     

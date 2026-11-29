@@ -34,6 +34,7 @@ int main(int argc, char **argv) {
             atualiza_total_conex();
         exit(0);
     }
+
     while (mantem_ate_SIGINT()) {
 
         for(int i = 1; i <= num_servs; i++) {
