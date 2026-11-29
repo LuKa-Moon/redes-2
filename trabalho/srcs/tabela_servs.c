@@ -5,10 +5,10 @@
 #include "../headers/tabela_servs.h"
 
 #define TAB_NUM_SERVS              48
-#define TAB_TOTAL_CONEX            45
+#define TAB_TOTAL_CONEX            47
 #define TAB_ULTIM_SERV             48
 #define TAB_ID                      2
-#define TAB_CONEX                   8
+#define TAB_CONEX                  10
 #define TAB_HOST                   19
 #define TAB_PORTA                  37
 #define TAB_STATUS                 45
@@ -18,12 +18,12 @@
 /*
 -----------------------------------------------------
 | Numero de servidores:                         000 |
-| Total de conexoes:                         000000 |
+| Total de conexoes:                           0000 |
 | Ultimo servidor conectado:                    000 |
 |---------------------------------------------------|
 | ID  | Conexões | Host            | Porta | Status |
 |---------------------------------------------------|
-| 000 | 0000     | 111.111.111.111 | 00000 | DOWN   |
+| 000 |   0000   | 111.111.111.111 | 00000 | DOWN   |
 -----------------------------------------------------
 */
 
@@ -415,7 +415,7 @@ void gera_tabela_servs(int n, int porta) {
 |---------------------------------------------------|
 | ID  | Conexões | Host            | Porta | Status |
 |---------------------------------------------------|
-| 000 | 0000     | 111.111.111.111 | 00000 | DOWN   |
+| 000 |   0000   | 111.111.111.111 | 00000 | DOWN   |
 -----------------------------------------------------
 */
     FILE *saida = fopen(NOME_ARQ_TABELA, "w");
@@ -435,7 +435,7 @@ void gera_tabela_servs(int n, int porta) {
     fprintf(saida, LINHA_HORIZONTAL);
 
     for(int i = 1; i <= n; i++) {
-        fprintf(saida, "| %03d | 000000   | 127.0.1.1       | %05d | DOWN   |\n",
+        fprintf(saida, "| %03d |   0000   | 127.0.1.1       | %05d | DOWN   |\n",
                            i,                             i + porta);
     }
     
