@@ -62,4 +62,4 @@ clean:
 	-rm -f objs/*.o
 
 purge: clean
-	-rm -f cliente servidor lb teste_tab maestro
+	-rm -f cliente servidor lb teste_tab maestro monitor
