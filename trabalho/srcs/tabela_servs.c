@@ -300,6 +300,7 @@ int get_set_ultimo_serv() {
     int ultimo;
     fseek(tabela,  3 * TAB_TAM_LINHA + TAB_ULTIM_SERV, SEEK_SET);
     fscanf(tabela, "%d", &ultimo);
+    fseek(tabela,  3 * TAB_TAM_LINHA + TAB_ULTIM_SERV, SEEK_SET);
     int novo = ultimo == get_quant_servs_interna(tabela) ? 1 : ultimo + 1;
     fprintf(tabela, "%03d", novo);
     fclose(tabela);
