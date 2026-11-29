@@ -66,11 +66,11 @@ int serv_escuta(char *porta) {
     }
 
     // Bind do socket ao endereço local retornado
-    if (bind(sockfd, res->ai_addr, res->ai_addrlen) < 0) {
-        fprintf(stderr, "bind\n");
-        close(sockfd);
-        freeaddrinfo(res);
-        return ERROR;
+    while (bind(sockfd, res->ai_addr, res->ai_addrlen) < 0) {
+        // printf("bind\n");
+        // close(sockfd);
+        // freeaddrinfo(res);
+        //return ERROR;
     }
 
     // Libera memória da estrutura res

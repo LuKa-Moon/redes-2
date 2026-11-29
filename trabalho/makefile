@@ -15,8 +15,8 @@ lb: headers/defs.h objs/cliente.o objs/servidor.o objs/continua.o objs/lb.o objs
 maestro: objs/maestro_main.o objs/continua.o objs/tabela_servs.o 
 	$(CC) -o maestro objs/maestro_main.o objs/continua.o objs/tabela_servs.o
 
-monitor: objs/monitor_main.o objs/continua.o objs/tabela_servs.o
-	$(CC) -o monitor objs/monitor_main.o objs/continua.o objs/tabela_servs.o
+monitor: objs/monitor_main.o objs/continua.o objs/tabela_servs.o objs/cliente.o
+	$(CC) -o monitor objs/monitor_main.o objs/continua.o objs/tabela_servs.o objs/cliente.o
 
 teste_tab: headers/defs.h objs/teste_tab.o objs/tabela_servs.o
 	$(CC) -o teste_tab objs/teste_tab.o objs/tabela_servs.o

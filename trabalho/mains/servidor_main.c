@@ -52,8 +52,6 @@ int main(int argc, char **argv) {
     define_nome_arq_tabela(argv[3]);
 
     continua_ini();
-    
-    status_serv_up(id);
 
     int retorno = serv_escuta(argv[2]);
 
