@@ -228,6 +228,26 @@ Serv_Dados melhor_serv(int (*comp)(Serv_Dados x1, Serv_Dados x2)) {
     return melhor;
 }
 
+char *troca_porta(int id) {
+    FILE *tabela = fopen(NOME_ARQ_TABELA, "r+");
+    if(tabela == NULL){ // verifica se abriu
+        fprintf(stderr, "Erro ao abrir tabela de servidores: %s\n", NOME_ARQ_TABELA);
+        exit (1);
+    }
+    srand(time(NULL));
+    int nova_porta_int = (rand() % 100) * 10 + 8000 + id;
+
+    char *nova_porta = malloc(10);
+    sprintf(nova_porta, "%05d", nova_porta_int);
+
+    acha_linha(tabela, id);
+    fseek(tabela, TAB_PORTA, SEEK_CUR);
+    fprintf(tabela, "%05d", nova_porta_int);
+
+    fclose(tabela);
+    return nova_porta;
+}
+
 void status_serv_down(int id) {
     if(id <= 0){
         printf("id invalido (status_serv_down)\n");

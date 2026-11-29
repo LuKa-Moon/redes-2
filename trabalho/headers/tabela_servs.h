@@ -39,6 +39,10 @@ Status get_status_serv(int id);
 //      retorno = 0 -> tanto faz.
 Serv_Dados melhor_serv(int (*comp)(Serv_Dados x1, Serv_Dados x2));
 
+// Troca a porta do servidor id para outra porta aleatória
+// Retorna a nova porta
+char *troca_porta(int id);
+
 // Muda o status do servidor para DOWN
 void status_serv_down(int id);
 
