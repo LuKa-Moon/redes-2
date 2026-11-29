@@ -46,13 +46,84 @@ void registra_opts(int argc, char **argv) {
     }
 }
 
-void cria_processo(char *comando, char **co_args) {
-    procs_criados[proc_atual] = fork();
-    if(procs_criados[proc_atual] == 0) {
-        execv(comando, co_args);
-        exit(0);
+void cria_processo(char *comando, char **co_args, int pos) {
+    if(pos > 0) {
+        procs_criados[pos] = fork();
+        if(procs_criados[pos] == 0) {
+            execv(comando, co_args);
+            exit(0);
+        }
     }
-    proc_atual++;
+    else {
+        procs_criados[proc_atual] = fork();
+        if(procs_criados[proc_atual] == 0) {
+            execv(comando, co_args);
+            exit(0);
+        }
+        proc_atual++;
+    }
+}
+
+void cria_servidor(int i, int pos) {
+    Serv_Dados sd = get_dados_serv(i);
+
+    char **args = malloc(5 * sizeof(char *));
+    args[0] = NOME_EXEC_SERV;
+    args[1] = malloc(50);
+    args[2] = sd.porta;
+    args[3] = nome_tab;
+    args[4] = NULL;
+
+    sprintf(args[1], "%d", i);
+
+    cria_processo(NOME_EXEC_SERV, args, pos);
+    desaloca_dado(sd);
+    free(args[1]);
+    free(args);
+}
+
+void cria_cliente(int i, int lb_porta) {
+    char **args = malloc(4 * sizeof(char *));
+    args[0] = NOME_EXEC_CLI;
+    args[1] = malloc(50);
+    args[2] = malloc(50);
+    args[3] = NULL;
+
+    sprintf(args[1], "%d", i);
+    sprintf(args[2], "%d", lb_porta);
+
+    cria_processo(NOME_EXEC_CLI, args, -1);
+    free(args[1]);
+    free(args[2]);
+    free(args);
+}
+
+void cria_lb(int lb_porta) {
+    char **args = malloc(5 * sizeof(char *));
+    args[0] = NOME_EXEC_LB;
+    args[1] = nome_tab;
+    args[3] = malloc(50);
+    args[4] = NULL;
+
+    if(round_robin)
+        args[2] = "RR";
+    else
+        args[2] = "LC";
+
+    sprintf(args[3], "%d", lb_porta);
+    cria_processo(NOME_EXEC_LB, args, -1);
+    free(args[3]);
+    free(args);
+}
+
+void cria_monitor() {
+    char **args = malloc(3 * sizeof(char *));
+    args[0] = NOME_EXEC_MON;
+    args[1] = nome_tab;
+    args[2] = NULL;
+
+    cria_processo(NOME_EXEC_MON, args, -1);
+    free(args);
 }
 
 int main(int argc, char **argv) {
@@ -68,64 +139,33 @@ int main(int argc, char **argv) {
 
     gera_tabela_servs(num_servs, lb_porta);
 
-    char **args = malloc(5 * sizeof(char*));
-    args[0] = NOME_EXEC_SERV;
-    args[1] = malloc(50);
-    args[2] = malloc(50);
-    args[3] = malloc(50);
-    args[4] = NULL;
-
-    procs_criados = malloc(sizeof(int) * (num_servs + num_clis + 2));
-
-    strcpy(args[3], nome_tab);
-    for(int i = 1; i <= num_servs; i++) {
-        Serv_Dados sd = get_dados_serv(i);
-        sprintf(args[1], "%d", i);
-        strcpy(args[2], sd.porta);
-        cria_processo(NOME_EXEC_SERV, args);
-        desaloca_dado(sd);
-    }
+    procs_criados = malloc(sizeof(int) * (num_servs + num_clis + 5));
+    
+    for(int i = 1; i <= num_servs; i++)
+        cria_servidor(i, -1);
 
     sleep(2);
 
-    args[0] = NOME_EXEC_LB;
-    strcpy(args[1], nome_tab);
-    if(round_robin)
-        strcpy(args[2], "RR");
-    else
-        strcpy(args[2], "LC");
-    sprintf(args[3], "%d", lb_porta);
-    cria_processo(NOME_EXEC_LB, args);
-
-    free(args[3]);
-    args[3] = NULL;
-
-    args[0] = NOME_EXEC_CLI;
-    sprintf(args[2], "%d", lb_porta);
+    cria_lb(lb_porta);
+    
     sleep(2);
     for(int i = 1; i <= num_clis; i++) {
-        sprintf(args[1], "%d", i);
-        cria_processo(NOME_EXEC_CLI, args);
+        cria_cliente(i, lb_porta);
     }
 
-    args[0] = NOME_EXEC_MON;
-
-    free(args[2]);
-    args[2] = NULL;
-
-    strcpy(args[1], nome_tab);
-    cria_processo(NOME_EXEC_MON, args);
-
-    free(args[1]);
-    free(args);
+    cria_monitor();
 
     while(mantem_ate_SIGINT()) {
         int d;
         scanf("%d", &d);
         d--;
         if(d >= 0 && d < num_servs) {
-            kill(procs_criados[d], SIGINT);
-            procs_criados[d] = 0;
+            if(procs_criados[d] == 0)
+                cria_servidor(d + 1, d);
+            else {
+                kill(procs_criados[d], SIGINT);
+                procs_criados[d] = 0;
+            }
         }
     }
 

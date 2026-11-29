@@ -22,14 +22,14 @@ Politica define_politica(const char *tipo){
 }
 
 int seleciona_RR(Serv_Dados x1, Serv_Dados x2){
-    int tam = get_quant_servs();
-    if(x1.id == get_ultimo_serv()){
-        if(x1.status == DOWN) {
-            atualiza_ultimo_serv(x1.id == tam ? 1 : x1.id + 1);
-            return 1;
-        }
-        return -1;
-    }
+    // int tam = get_quant_servs();
+    // if(x1.id == get_ultimo_serv()){
+    //     if(x1.status == DOWN) {
+    //         atualiza_ultimo_serv(x1.id == tam ? 1 : x1.id + 1);
+    //         return 1;
+    //     }
+    //     return -1;
+    // }
     return 1;
 }
 
