@@ -85,6 +85,11 @@ int get_quant_servs_interna(FILE *tabela) {
     return total;
 }
 
+Status get_status_servs_interna(FILE *tabela, int id) {
+    char *linha = le_linha(tabela, id);
+    return pega_status(linha);
+}
+
 Serv_Dados get_dados_serv_interna(char *linha) {
     Serv_Dados sd;
     sd.id = pega_num(linha, TAB_ID);
@@ -111,11 +116,22 @@ int get_quant_servs() {
     FILE *tabela = fopen(NOME_ARQ_TABELA, "r+");
     if(tabela == NULL){ // verifica se abriu
         fprintf(stderr, "Erro ao abrir tabela de servidores: %s\n", NOME_ARQ_TABELA);
-        return NOERROR;
+        return ERROR;
     }
     int total = get_quant_servs_interna(tabela);
     fclose(tabela);
     return total;
+}
+
+Status get_status_serv(int id) {
+    FILE *tabela = fopen(NOME_ARQ_TABELA, "r+");
+    if(tabela == NULL){ // verifica se abriu
+        fprintf(stderr, "Erro ao abrir tabela de servidores: %s\n", NOME_ARQ_TABELA);
+        return ERROR;
+    }
+    Status st = get_status_servs_interna(tabela, id);
+    fclose(tabela);
+    return st;
 }
 
 int get_total_conexoes() {

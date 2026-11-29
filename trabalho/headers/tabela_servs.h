@@ -28,6 +28,9 @@ int tem_servidores_ativos();
 // Lê os dados de um servidor
 Serv_Dados get_dados_serv(int id);
 
+// Retorna o status do servidor
+Status get_status_serv(int id);
+
 // Essa função varre a tabela e acha o "melhor" servidor
 // Para achar o melhor usa a função comp
 // Comp deve funcionar da seguinte forma:
