@@ -23,8 +23,18 @@ int main(int argc, char **argv) {
     char *resposta = malloc(sizeof(char) * TAM_MAX);
 
     Serv_Dados sd;
+
+    int garfo = fork();
+    if(garfo < 0) {
+        fprintf(stderr, "erro fork\n");
+        exit(1);
+    }
+    if(garfo == 0) {
+        while (mantem_ate_SIGINT()) 
+            atualiza_total_conex();
+        exit(0);
+    }
     while (mantem_ate_SIGINT()) {
-        atualiza_total_conex();
 
         for(int i = 1; i <= num_servs; i++) {
             sd = get_dados_serv(i);
