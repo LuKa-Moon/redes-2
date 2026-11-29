@@ -31,12 +31,11 @@ int main(int argc, char **argv) {
 
             if(cli_cria_conexao(sd.host, sd.porta) == ERROR ||
                cli_envia_mensagem(NOME_MONITOR, resposta) == ERROR) {
-                // status_serv_down(i);
-                printf("%d morreu\n", i);
-               }
+                fprintf(stderr, "[%s] [Servidor %d] DOWN\n", NOME_MONITOR, i);
+            }
             else if(sd.status == DOWN) {
                 status_serv_up(i);
-                printf("a morena (%d) ta vivaa\n", i);
+                fprintf(stderr, "[%s] [Servidor %d] UP\n", NOME_MONITOR, i);
             }
 
             cli_encerra_conexao();

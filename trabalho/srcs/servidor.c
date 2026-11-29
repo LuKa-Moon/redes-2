@@ -27,11 +27,9 @@ void trata_conexao() {
         memset(buffer, 0, TAM_MAX);
         recv(connfd, buffer, TAM_MAX, 0);
         
-        fprintf(stderr, "    [%s] Mensagem recebida: [%s]\n", serv_nome, buffer);
         serv_trata_mensagem(buffer);
     } while(serv_continua() && serv_mantem_conexao(buffer));
 
-    fprintf(stderr, "    [%s] Conexão finalizada\n", serv_nome);
     free(buffer);
     close(connfd);
 }
@@ -66,11 +64,11 @@ int serv_escuta(char *porta) {
     }
 
     // Bind do socket ao endereço local retornado
-    while (bind(sockfd, res->ai_addr, res->ai_addrlen) < 0) {
-        // printf("bind\n");
-        // close(sockfd);
-        // freeaddrinfo(res);
-        //return ERROR;
+    if (bind(sockfd, res->ai_addr, res->ai_addrlen) < 0) {
+        printf("bind\n");
+        close(sockfd);
+        freeaddrinfo(res);
+        return ERROR;
     }
 
     // Libera memória da estrutura res
@@ -134,6 +132,5 @@ void serv_responde(char *resposta) {
         return;
     }
     
-    fprintf(stderr, "    [%s] Resposta enviada: [%s]\n", serv_nome, resposta);
     free(buffer);
 }

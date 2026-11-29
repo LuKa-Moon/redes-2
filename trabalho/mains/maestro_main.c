@@ -50,6 +50,7 @@ void cria_processo(char *comando, char **co_args, int pos) {
     if(pos >= 0) {
         procs_criados[pos] = fork();
         if(procs_criados[pos] == 0) {
+            co_args[2] = troca_porta(atoi(co_args[1]));
             execv(comando, co_args);
             exit(0);
         }
@@ -170,14 +171,9 @@ int main(int argc, char **argv) {
     }
 
     for(int i = 0; i < proc_atual; i++) {
-        if(procs_criados[i] > 0) {
+        if(procs_criados[i] > 0) 
             kill(procs_criados[i], SIGINT);
-        }
     }
-
-    // sleep(3);
-    // for(int i = 1; i <= num_servs; i++)
-    //     reseta_conexoes(i);
     
     return 0;
 }

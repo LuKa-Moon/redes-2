@@ -25,12 +25,19 @@ int serv_mantem_conexao(char *mensagem) {
 }
 
 void serv_trata_mensagem(char *mensagem) {
+    extern char *serv_nome;
+
+    fprintf(stderr, "    [%s] Mensagem recebida: [%s]\n", serv_nome, mensagem);
+
     if(mensagem == NULL || strlen(mensagem) == 0)
         return;
     
     sleep(rand() % SONO);
-    extern char *serv_nome;
     serv_responde(serv_nome);
+
+    decrementa_conexoes(id);
+
+    fprintf(stderr, "    [%s] Respondeu a [%s]\n", serv_nome, mensagem);
 }
 
 int main(int argc, char **argv) {

@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 #include "../headers/defs.h"
 #include "../headers/tabela_servs.h"
 

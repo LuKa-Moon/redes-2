@@ -8,6 +8,8 @@
 #include "../headers/tabela_servs.h"
 #include "../headers/lb.h"
 
+#define NOME_LB "Load Balancer"
+
 int (*COMPARACAO_SERVS)(Serv_Dados x1, Serv_Dados x2);
 Politica pl;
 int servs_travados;
@@ -21,11 +23,7 @@ int serv_mantem_conexao(char *mensagem) {
 }
 
 void serv_inicia_conexao() {
-    // int prox = get_ultimo_serv();
-    // prox++;
-    // if(prox > get_quant_servs())
-    //     prox = 1;
-    // atualiza_ultimo_serv(prox); 
+
 }
 
 void serv_finaliza_conexao() {
@@ -51,15 +49,6 @@ void serv_trata_mensagem(char *mensagem) {
     }
 
     Serv_Dados sd;
-    // sd.id = -1; // Fazer retornar erro no primeiro status_serv_down
-
-    // do{
-    //     status_serv_down(sd.id);
-    // // Escolhendo o servidor com base em COMPARACAO_SERVS
-    // sd = melhor_serv(COMPARACAO_SERVS);
-    
-    // // o melhor servidor pode estar desativado
-    // }while(sd.status == DOWN && mantem_ate_SIGINT());
 
     char *resposta = malloc(sizeof(char) * TAM_MAX);
     if(resposta == NULL){
@@ -77,25 +66,18 @@ void serv_trata_mensagem(char *mensagem) {
 
         if(sd.id < 0) break;
 
+        fprintf(stderr, "    [%s] Enviando mensagem [%s] para [Servidor %d]\n", NOME_LB, mensagem, sd.id);
         printf("servidor escolhido = %d\n", sd.id);
 
         // ## Refazer o loop ou encerrar a funcao
         if(cli_cria_conexao(sd.host, sd.porta) == ERROR){
             printf("ERROR: cli_cria_conexao\n");
             break;
-            /*
-            free(resposta);
-            return;
-            */
         }
 
         if(cli_envia_mensagem(mensagem, resposta) == ERROR){
             printf("ERROR: cli_envia_mensagem\n");
             break;
-            /*
-            free(resposta);
-            return;
-            */
         }
         cli_encerra_conexao();
 
@@ -106,7 +88,6 @@ void serv_trata_mensagem(char *mensagem) {
                 incrementa_RR(get_quant_servs());
             }
             servs_travados++;
-            //reseta_conexoes(sd.id);
         }
             
     } while(strlen(resposta) == 0 && mantem_ate_SIGINT() && tem_servidores_ativos());
@@ -119,6 +100,7 @@ void serv_trata_mensagem(char *mensagem) {
 
     // achou o servidor
     serv_responde(resposta);   
+    // fprintf(stderr, "    [%s] Retornou [%s] para []\n", NOME_LB, resposta);
 
     free(resposta);
 }
@@ -135,8 +117,8 @@ int main(int argc, char *argv[]) {
     continua_ini();
 
     // Definem nomes para impressão no log
-    cli_define_nome("Load Balancer");
-    serv_define_nome("Load Balancer");
+    cli_define_nome(NOME_LB);
+    serv_define_nome(NOME_LB);
 
     // Define o nome do arquivo que será usado pelo tabela servs
     define_nome_arq_tabela(argv[1]);
