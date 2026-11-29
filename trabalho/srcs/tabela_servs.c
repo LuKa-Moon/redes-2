@@ -404,7 +404,7 @@ void desaloca_dado(Serv_Dados sd) {
 
 #define LINHA_HORIZONTAL   "-----------------------------------------------------\n"
 #define CAMPO_NUM_SERVS    "| Numero de servidores:                         "
-#define LINHA_QUANT_CONECT "| Total de conexoes:                         000000 |\n"
+#define LINHA_QUANT_CONECT "| Total de conexoes:                           0000 |\n"
 #define CAMPO_ULTIMO_CONEC "| Ultimo servidor conectado:                    "
 #define CABECALHO          "| ID  | Conexões | Host            | Porta | Status |\n"
 void gera_tabela_servs(int n, int porta) {
